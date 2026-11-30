@@ -6,7 +6,7 @@ import { BotaoAcao } from "./BotaoAcao";
 
 type CartaoRecadoProps = {
   recado: Recado;
-  onApagar: () => void;
+  onApagar?: () => void;
 };
 
 export function CartaoRecado({ recado, onApagar }: CartaoRecadoProps) {
@@ -46,9 +46,11 @@ export function CartaoRecado({ recado, onApagar }: CartaoRecadoProps) {
         </Text>
         <Text style={styles.mensagem}>{recado.mensagem}</Text>
       </View>
-      <BotaoAcao onPress={onApagar}>
-        <Ionicons name="close" size={18} color="#6b7280" />
-      </BotaoAcao>
+      {onApagar ? (
+        <BotaoAcao onPress={onApagar}>
+          <Ionicons name="close" size={18} color="#6b7280" />
+        </BotaoAcao>
+      ) : null}
     </Animated.View>
   );
 }

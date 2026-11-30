@@ -15,6 +15,7 @@ import {
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { BotaoAcao } from "../../components/BotaoAcao";
+import { useAuth } from "../../context/AuthContext";
 import { CartaoRecado } from "../../components/CartaoRecado";
 import { recadoSchema } from "../../schemas/recado";
 import { lerCache, salvarCache } from "../../services/banco";
@@ -35,6 +36,7 @@ export default function Recados() {
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
   const [offline, setOffline] = useState(false);
+  const { ehDono } = useAuth();
 
   const {
     control,
@@ -87,6 +89,10 @@ export default function Recados() {
   }
 
   async function removerRecado(id: number) {
+    if (!ehDono) {
+      return;
+    }
+
     try {
       await apagarRecado(id);
       const lista = recados.filter((item) => item.id !== id);
@@ -273,7 +279,10 @@ export default function Recados() {
         </View>
       }
       renderItem={({ item }) => (
-        <CartaoRecado recado={item} onApagar={() => removerRecado(item.id)} />
+        <CartaoRecado
+          recado={item}
+          onApagar={ehDono ? () => removerRecado(item.id) : undefined}
+        />
       )}
     />
   );

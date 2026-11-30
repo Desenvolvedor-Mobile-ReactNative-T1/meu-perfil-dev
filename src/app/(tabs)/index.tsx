@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { CHAVES } from "../../chaves";
 import { useFavoritos } from "../../context/FavoritosContext";
 import dados from "../../data";
+import { useAuth } from "../../context/AuthContext";
 
 // App Meu Perfil Dev (Etapa 4 de 4): a versão final da semana
 // Continue no mesmo projeto. A tela que você montou antes do intervalo agora ganha vida com o useState.
@@ -45,6 +46,7 @@ export default function Index() {
   const email = "matheus@gmail.com";
   const [foto, setFoto] = useState(fotoGithub);
   const { favoritos } = useFavoritos();
+  const { usuario, sair } = useAuth();
   const favoritas = dados.filter((item) => favoritos.includes(item.id));
   const skills = [
     { id: 1, name: "React Native" },
@@ -231,6 +233,7 @@ export default function Index() {
         </View>
         {/* ----------------------------------------------------------- SEÇÃO FALE COMIGO*/}
         <Text style={styles.sectionTitle}>Fale comigo</Text>
+
         <BotaoAcao
           style={styles.emailButton}
           onPress={() => abrirLink(`mailto:${email}`)}
@@ -256,12 +259,24 @@ export default function Index() {
         <Text style={[styles.sectionTitle, styles.sectionTitleSpaced]}>
           Explore
         </Text>
-        <BotaoAcao
-          style={styles.exploreButton}
-          onPress={() => router.push("/recados")}
-        >
+        {usuario ? (
+          <BotaoAcao
+            style={styles.exploreButton}
+            onPress={() => router.push("/painel")}
+          >
+            <Text style={styles.buttonText}>👤 Minha área</Text>
+          </BotaoAcao>
+        ) : (
+          <BotaoAcao
+            style={styles.exploreButton}
+            onPress={() => router.push("/login")}
+          >
+            <Text style={styles.buttonText}>🔐 Entrar como dono</Text>
+          </BotaoAcao>
+        )}
+        <BotaoAcao style={styles.exploreButton} onPress={() => sair()}>
           <Ionicons name="chatbubbles" size={18} color="#ffffff" />
-          <Text style={styles.buttonText}>MURAL DE RECADOS</Text>
+          <Text style={styles.buttonText}>DESLOGAR</Text>
         </BotaoAcao>
         <BotaoAcao
           style={styles.exploreButton}
