@@ -1,9 +1,8 @@
 import axios from "axios";
 
-// IPv4 desta máquina na Ethernet. Celular e computador na mesma rede.
-// Se não conectar, troque pelo IP que aparecer em ipconfig.
+// O endereço fica no .env. Trocar o IP lá e reiniciar o Expo.
 export const api = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL ?? "locahost:3000",
+  baseURL: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000",
 });
 
 let tokenAtual: string | null = null;

@@ -1,8 +1,14 @@
 import * as SQLite from "expo-sqlite";
 import type { Recado } from "./recados";
 
+let banco: SQLite.SQLiteDatabase | null = null;
+
 async function abrir() {
-  const banco = await SQLite.openDatabaseAsync("meuperfil.db");
+  if (banco) {
+    return banco;
+  }
+
+  banco = await SQLite.openDatabaseAsync("meuperfil.db");
 
   await banco.execAsync(`
     CREATE TABLE IF NOT EXISTS recados (
