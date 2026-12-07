@@ -2,49 +2,22 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BotaoAcao } from "../../components/BotaoAcao";
+import { Habilidade } from "../../components/Habilidade";
 import dados from "../../data";
 import { useFavoritos } from "../../context/FavoritosContext";
 import {
   filtrarHabilidades,
   type FiltroNivel,
-  type Habilidade,
+  type Habilidade as ItemHabilidade,
 } from "../../utils/habilidades";
 
 const filtros: FiltroNivel[] = ["Todos", "Básico", "Avançado"];
 
-const habilidades: Habilidade[] = dados.map((item) => ({
+const habilidades: ItemHabilidade[] = dados.map((item) => ({
   id: item.id,
   nome: item.name,
   nivel: item.nivel,
 }));
-
-type HabilidadeProps = {
-  nome: string;
-  detalhe: string;
-  favorito?: boolean;
-  onPress: () => void;
-};
-
-function Habilidade({ nome, detalhe, favorito, onPress }: HabilidadeProps) {
-  return (
-    <BotaoAcao
-      onPress={onPress}
-      style={[styles.card, favorito && styles.cardFavorita]}
-    >
-      <View style={styles.badge}>
-        <Text style={styles.badgeText}>{nome.slice(0, 1)}</Text>
-      </View>
-      <View style={styles.info}>
-        <Text style={styles.name}>
-          {favorito ? "★ " : ""}
-          {nome}
-        </Text>
-        <Text style={styles.level}>{detalhe}</Text>
-      </View>
-      <Text style={styles.chevron}>›</Text>
-    </BotaoAcao>
-  );
-}
 
 export default function Habilidades() {
   const { favoritos, isFavorite } = useFavoritos();
@@ -92,8 +65,8 @@ export default function Habilidades() {
           <Habilidade
             key={skill.id}
             nome={skill.nome}
-            detalhe={skill.nivel}
-            favorito={isFavorite(skill.id)}
+            nivel={skill.nivel}
+            favorita={isFavorite(skill.id)}
             onPress={() => router.push(`/habilidade/${skill.id}`)}
           />
         ))
@@ -149,47 +122,5 @@ const styles = StyleSheet.create({
   vazio: {
     color: "#3d6d86",
     fontSize: 15,
-  },
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "#ffffff",
-  },
-  cardFavorita: {
-    backgroundColor: "#d8f5df",
-  },
-  badge: {
-    width: 48,
-    height: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 14,
-    backgroundColor: "#c5e8ff",
-  },
-  badgeText: {
-    color: "#0b5f96",
-    fontSize: 20,
-    fontWeight: "700",
-  },
-  info: {
-    flex: 1,
-  },
-  name: {
-    color: "#1a2332",
-    fontSize: 17,
-    fontWeight: "700",
-  },
-  level: {
-    marginTop: 2,
-    color: "#3d6d86",
-    fontSize: 14,
-  },
-  chevron: {
-    color: "#0b7ec2",
-    fontSize: 28,
-    fontWeight: "600",
   },
 });

@@ -1,4 +1,8 @@
-import { filtrarHabilidades, type Habilidade } from "../src/utils/habilidades";
+import {
+  contarPorNivel,
+  filtrarHabilidades,
+  type Habilidade,
+} from "../src/utils/habilidades";
 
 const habilidades: Habilidade[] = [
   { id: 1, nome: "JavaScript", nivel: "Básico" },
@@ -44,5 +48,30 @@ describe("filtrarHabilidades", () => {
     const lista = filtrarHabilidades(habilidades, "", "Todos", [2]);
 
     expect(lista.map((habilidade) => habilidade.id)).toEqual([2, 1, 3]);
+  });
+});
+
+const porNivel: Habilidade[] = [
+  { id: 1, nome: "HTML", nivel: "Básico" },
+  { id: 2, nome: "CSS", nivel: "Intermediário" },
+  { id: 3, nome: "React Native", nivel: "Avançado" },
+  { id: 4, nome: "TypeScript", nivel: "Avançado" },
+];
+
+describe("contarPorNivel", () => {
+  test("conta quantas há em cada nível", () => {
+    expect(contarPorNivel(porNivel)).toEqual({
+      Básico: 1,
+      Intermediário: 1,
+      Avançado: 2,
+    });
+  });
+
+  test("lista vazia: zero em todos", () => {
+    expect(contarPorNivel([])).toEqual({
+      Básico: 0,
+      Intermediário: 0,
+      Avançado: 0,
+    });
   });
 });

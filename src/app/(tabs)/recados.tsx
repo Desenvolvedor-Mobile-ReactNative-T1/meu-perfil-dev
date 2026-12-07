@@ -281,7 +281,7 @@ export default function Recados() {
       renderItem={({ item }) => (
         <CartaoRecado
           recado={item}
-          onApagar={ehDono ? () => removerRecado(item.id) : undefined}
+          onRemover={ehDono ? () => removerRecado(item.id) : undefined}
         />
       )}
     />

@@ -1,15 +1,20 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
-import type { Recado } from "../services/recados";
 import { BotaoAcao } from "./BotaoAcao";
 
-type CartaoRecadoProps = {
-  recado: Recado;
-  onApagar?: () => void;
+export type RecadoCard = {
+  nome: string;
+  tipo: string;
+  mensagem: string;
+  pendente?: boolean;
 };
 
-export function CartaoRecado({ recado, onApagar }: CartaoRecadoProps) {
+type CartaoRecadoProps = {
+  recado: RecadoCard;
+  onRemover?: () => void;
+};
+
+export function CartaoRecado({ recado, onRemover }: CartaoRecadoProps) {
   const progresso = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -45,10 +50,11 @@ export function CartaoRecado({ recado, onApagar }: CartaoRecadoProps) {
           {recado.nome} · {recado.tipo}
         </Text>
         <Text style={styles.mensagem}>{recado.mensagem}</Text>
+        {recado.pendente ? <Text>⏳ aguardando envio</Text> : null}
       </View>
-      {onApagar ? (
-        <BotaoAcao onPress={onApagar}>
-          <Ionicons name="close" size={18} color="#6b7280" />
+      {onRemover ? (
+        <BotaoAcao onPress={onRemover}>
+          <Text>✕</Text>
         </BotaoAcao>
       ) : null}
     </Animated.View>

@@ -20,7 +20,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { CHAVES } from "../../chaves";
 import { useFavoritos } from "../../context/FavoritosContext";
 import dados from "../../data";
+import { MeusNiveis } from "../../components/MeusNiveis";
 import { useAuth } from "../../context/AuthContext";
+import type { Habilidade } from "../../utils/habilidades";
 
 // App Meu Perfil Dev (Etapa 4 de 4): a versão final da semana
 // Continue no mesmo projeto. A tela que você montou antes do intervalo agora ganha vida com o useState.
@@ -48,6 +50,11 @@ export default function Index() {
   const { favoritos } = useFavoritos();
   const { usuario, sair } = useAuth();
   const favoritas = dados.filter((item) => favoritos.includes(item.id));
+  const habilidades: Habilidade[] = dados.map((item) => ({
+    id: item.id,
+    nome: item.name,
+    nivel: item.nivel,
+  }));
   const skills = [
     { id: 1, name: "React Native" },
     { id: 2, name: "Ui / UX" },
@@ -184,6 +191,10 @@ export default function Index() {
               ))}
             </View>
           ) : null}
+        </View>
+
+        <View style={styles.card}>
+          <MeusNiveis habilidades={habilidades} />
         </View>
 
         <View style={styles.card}>

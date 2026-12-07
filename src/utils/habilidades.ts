@@ -1,7 +1,9 @@
+export type Nivel = "Básico" | "Intermediário" | "Avançado";
+
 export type Habilidade = {
   id: number;
   nome: string;
-  nivel: "Básico" | "Avançado";
+  nivel: Nivel;
 };
 
 export type FiltroNivel = "Todos" | Habilidade["nivel"];
@@ -27,4 +29,18 @@ export function filtrarHabilidades(
 
       return aFavorita ? -1 : 1;
     });
+}
+
+export function contarPorNivel(lista: Habilidade[]) {
+  const contagem: Record<Nivel, number> = {
+    Básico: 0,
+    Intermediário: 0,
+    Avançado: 0,
+  };
+
+  for (const habilidade of lista) {
+    contagem[habilidade.nivel] += 1;
+  }
+
+  return contagem;
 }
