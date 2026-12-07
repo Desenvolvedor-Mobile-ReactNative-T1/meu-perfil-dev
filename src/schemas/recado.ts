@@ -6,7 +6,10 @@ export const recadoSchema = z
     tipo: z.enum(["Elogio", "Sugestão", "Proposta"], {
       message: "Escolha um tipo",
     }),
-    mensagem: z.string().max(200, "Máximo de 200 caracteres"),
+    mensagem: z
+      .string()
+      .min(10, "Mensagem muito curta")
+      .max(200, "Máximo de 200 caracteres"),
     querResposta: z.boolean(),
     email: z.string(),
   })

@@ -1,8 +1,22 @@
 import { router } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { BotaoAcao } from "../../components/BotaoAcao";
 import dados from "../../data";
 import { useFavoritos } from "../../context/FavoritosContext";
+import {
+  filtrarHabilidades,
+  type FiltroNivel,
+  type Habilidade,
+} from "../../utils/habilidades";
+
+const filtros: FiltroNivel[] = ["Todos", "Básico", "Avançado"];
+
+const habilidades: Habilidade[] = dados.map((item) => ({
+  id: item.id,
+  nome: item.name,
+  nivel: item.nivel,
+}));
 
 type HabilidadeProps = {
   nome: string;
@@ -33,7 +47,10 @@ function Habilidade({ nome, detalhe, favorito, onPress }: HabilidadeProps) {
 }
 
 export default function Habilidades() {
-  const { isFavorite } = useFavoritos();
+  const { favoritos, isFavorite } = useFavoritos();
+  const [busca, setBusca] = useState("");
+  const [nivel, setNivel] = useState<FiltroNivel>("Todos");
+  const lista = filtrarHabilidades(habilidades, busca, nivel, favoritos);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -41,15 +58,46 @@ export default function Habilidades() {
         Toque em uma habilidade para abrir o detalhe por cima das abas.
       </Text>
 
-      {dados.map((skill) => (
-        <Habilidade
-          key={skill.id}
-          nome={skill.name}
-          detalhe={skill.detalhe}
-          favorito={isFavorite(skill.id)}
-          onPress={() => router.push(`/habilidade/${skill.id}`)}
-        />
-      ))}
+      <TextInput
+        value={busca}
+        onChangeText={setBusca}
+        placeholder="Buscar habilidade"
+        placeholderTextColor="#7aa0b5"
+        style={styles.busca}
+      />
+
+      <View style={styles.filtros}>
+        {filtros.map((filtro) => (
+          <BotaoAcao
+            key={filtro}
+            onPress={() => setNivel(filtro)}
+            style={[styles.filtro, nivel === filtro && styles.filtroAtivo]}
+          >
+            <Text
+              style={[
+                styles.filtroTexto,
+                nivel === filtro && styles.filtroTextoAtivo,
+              ]}
+            >
+              {filtro}
+            </Text>
+          </BotaoAcao>
+        ))}
+      </View>
+
+      {lista.length === 0 ? (
+        <Text style={styles.vazio}>Nenhuma habilidade encontrada.</Text>
+      ) : (
+        lista.map((skill) => (
+          <Habilidade
+            key={skill.id}
+            nome={skill.nome}
+            detalhe={skill.nivel}
+            favorito={isFavorite(skill.id)}
+            onPress={() => router.push(`/habilidade/${skill.id}`)}
+          />
+        ))
+      )}
     </ScrollView>
   );
 }
@@ -68,6 +116,39 @@ const styles = StyleSheet.create({
     color: "#3d6d86",
     fontSize: 15,
     lineHeight: 22,
+  },
+  busca: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: "#ffffff",
+    color: "#1a2332",
+    fontSize: 16,
+  },
+  filtros: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  filtro: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: "#ffffff",
+  },
+  filtroAtivo: {
+    backgroundColor: "#0b7ec2",
+  },
+  filtroTexto: {
+    color: "#0b5f96",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  filtroTextoAtivo: {
+    color: "#ffffff",
+  },
+  vazio: {
+    color: "#3d6d86",
+    fontSize: 15,
   },
   card: {
     flexDirection: "row",
