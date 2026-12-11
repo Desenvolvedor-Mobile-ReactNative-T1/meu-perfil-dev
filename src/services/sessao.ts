@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
-const CHAVE = "meuperfildev_sessao";
+const CHAVE_DA_SESSAO = "meuperfildev_sessao";
+const CHAVE_DA_DIGITAL = "meuperfildev_digital";
 
 export type Usuario = {
   id: string;
@@ -14,12 +15,12 @@ export type Sessao = {
   token: string;
 };
 
-export async function guardarSessao(sessao: Sessao) {
-  await SecureStore.setItemAsync(CHAVE, JSON.stringify(sessao));
+async function salvarNoCofre(chave: string, sessao: Sessao) {
+  await SecureStore.setItemAsync(chave, JSON.stringify(sessao));
 }
 
-export async function lerSessao() {
-  const texto = await SecureStore.getItemAsync(CHAVE);
+async function lerDoCofre(chave: string) {
+  const texto = await SecureStore.getItemAsync(chave);
 
   if (!texto) {
     return null;
@@ -28,6 +29,26 @@ export async function lerSessao() {
   return JSON.parse(texto) as Sessao;
 }
 
-export async function apagarSessao() {
-  await SecureStore.deleteItemAsync(CHAVE);
+async function apagarDoCofre(chave: string) {
+  await SecureStore.deleteItemAsync(chave);
+}
+
+export function guardarSessao(sessao: Sessao) {
+  return salvarNoCofre(CHAVE_DA_SESSAO, sessao);
+}
+
+export function lerSessao() {
+  return lerDoCofre(CHAVE_DA_SESSAO);
+}
+
+export function apagarSessao() {
+  return apagarDoCofre(CHAVE_DA_SESSAO);
+}
+
+export function guardarSessaoDaDigital(sessao: Sessao) {
+  return salvarNoCofre(CHAVE_DA_DIGITAL, sessao);
+}
+
+export function lerSessaoDaDigital() {
+  return lerDoCofre(CHAVE_DA_DIGITAL);
 }

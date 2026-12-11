@@ -1,7 +1,6 @@
 import { api } from "./api";
 import { Sessao } from "./sessao";
 
-// services/auth.ts
 export async function entrar(email: string, senha: string): Promise<Sessao> {
   const resposta = await api.get<any[]>("/usuarios", { params: { email } });
 

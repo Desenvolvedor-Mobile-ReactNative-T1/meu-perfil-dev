@@ -1,21 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import { BotaoAcao } from "../components/BotaoAcao";
 import { useAuth } from "../context/AuthContext";
+import { validarBiometria } from "../services/biometria";
+import { router } from "expo-router";
 
 export default function Login() {
-  const { entrar } = useAuth();
+  const { entrar, digitalAtiva, entrarComDigital } = useAuth();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [erro, setErro] = useState(false);
+  const [erro, setErro] = useState("");
+  const [celularTemDigital, setCelularTemDigital] = useState(false);
+
+  const mostrarBotaoDaDigital = digitalAtiva && celularTemDigital;
+
+  useEffect(() => {
+    async function verDigital() {
+      const tem = await validarBiometria();
+      setCelularTemDigital(tem);
+    }
+
+    verDigital();
+  }, []);
 
   async function enviar() {
     try {
-      setErro(false);
+      setErro("");
       await entrar(email.trim(), senha);
     } catch {
-      setErro(true);
+      setErro("E-mail ou Senha Incorretos");
     }
+  }
+
+  async function fazerLoginComDigital() {
+    setErro("");
+    const resultado = await entrarComDigital();
+    if (!resultado.ok) {
+      setErro(resultado.motivo);
+      return;
+    }
+    router.replace("/painel");
   }
 
   return (
@@ -36,12 +60,15 @@ export default function Login() {
         placeholder="Senha"
         secureTextEntry
       />
-      {erro ? (
-        <Text style={styles.erro}>E-mail ou senha incorretos</Text>
-      ) : null}
+      {erro ? <Text style={styles.erro}>{erro}</Text> : null}
       <BotaoAcao style={styles.botao} onPress={enviar}>
         <Text style={styles.botaoTexto}>ENTRAR</Text>
       </BotaoAcao>
+      {mostrarBotaoDaDigital ? (
+        <BotaoAcao style={styles.botao} onPress={fazerLoginComDigital}>
+          <Text style={styles.botaoTexto}>Entrar com a digital</Text>
+        </BotaoAcao>
+      ) : null}
     </View>
   );
 }
